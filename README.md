@@ -1,4 +1,4 @@
-# [ELEKI] ELEKTEL-DS
+# [ELEKI] ELEKTEL-DX
 
 **Guitar Diagnostic Bench & Digital Storage Oscilloscope**  
 Part of the **[ELEKI] ELEKTEL** browser-based guitar & acoustic instrument series (pure HTML5 / CSS3 / Vanilla JavaScript / Web Audio API, zero build dependencies, offline PWA ready).

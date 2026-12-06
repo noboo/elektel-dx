@@ -1,6 +1,6 @@
 {
-  "name": "[ELEKI] ELEKTEL-DS",
-  "short_name": "ELEKTEL-DS",
+  "name": "[ELEKI] ELEKTEL-DX",
+  "short_name": "ELEKTEL-DX",
   "description": "Guitar Diagnostic Bench & Digital Storage Oscilloscope",
   "start_url": "./index.html",
   "display": "standalone",

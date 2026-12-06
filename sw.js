@@ -1,4 +1,4 @@
-const CACHE_NAME = 'elektel-ds-v1';
+const CACHE_NAME = 'elektel-dx-v1';
 const ASSETS = [
   './',
   './index.html',

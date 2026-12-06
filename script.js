@@ -8,9 +8,9 @@
     });
   }
 
-  const STORAGE_LOGS = 'elektel_ds_logs_v1';
-  const STORAGE_THEME = 'elektel_ds_theme_v1';
-  const STORAGE_MODEL = 'elektel_ds_model_v1';
+  const STORAGE_LOGS = 'elektel_dx_logs_v1';
+  const STORAGE_THEME = 'elektel_dx_theme_v1';
+  const STORAGE_MODEL = 'elektel_dx_model_v1';
 
   const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
   const OPEN_STRINGS = {
@@ -918,7 +918,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `elektel-ds-report-${Date.now()}.csv`;
+      a.download = `elektel-dx-report-${Date.now()}.csv`;
       a.click();
       URL.revokeObjectURL(url);
     });
