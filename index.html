@@ -2,310 +2,297 @@
 <html lang="ja" data-theme="std">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RIG-OS // MK.II — Guitar Repair & Diagnostic Workbench</title>
-  <link rel="stylesheet" href="style.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0c0e" />
+  <title>[ELEKI] ELEKTEL-DS // DIAGNOSTIC BENCH</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-  <div class="app-shell">
-    <!-- TOP BAR -->
-    <header class="topbar">
+  <div id="app">
+    <!-- Top Header Bar -->
+    <header class="top-bar">
       <div class="brand">
-        <span class="brand-tag">RIG-OS // MK.II</span>
-        <span class="brand-sub">WORKBENCH DIAGNOSTIC SUITE</span>
+        <span id="status-led" class="led sim"></span>
+        <span class="brand-tag">[ELEKI]</span>
+        <span class="brand-model">ELEKTEL-DS</span>
+        <span class="brand-sub">// DIAGNOSTIC BENCH</span>
       </div>
-
-      <nav class="mode-tabs" role="tablist">
-        <button class="tab-btn active" data-tab="octave" role="tab">01. OCTAVE / SADDLE</button>
-        <button class="tab-btn" data-tab="noise" role="tab">02. NOISE / POT</button>
-        <button class="tab-btn" data-tab="fret" role="tab">03. FRET / CHOKE</button>
-      </nav>
-
-      <div class="topbar-controls">
-        <button id="btn-audio" class="ctrl-btn" title="オーディオI/Fまたはマイク入力に切替">
-          <span class="dot" id="audio-dot"></span>
-          <span id="audio-label">DEMO SIM</span>
-        </button>
-
-        <div class="theme-switch" title="配色切替（STD: クラシック計器 / CUD: 色覚サポート・ノーグリーン）">
-          <button class="theme-btn active" data-theme-set="std">STD</button>
-          <button class="theme-btn" data-theme-set="cud">CUD</button>
+      <div class="header-actions">
+        <div class="mode-switch" role="tablist" aria-label="Visualizer Mode">
+          <button class="mode-btn active" data-mode="scope" type="button">SCOPE</button>
+          <button class="mode-btn" data-mode="strobe" type="button">STROBE</button>
+          <button class="mode-btn" data-mode="wheel" type="button">WHEEL</button>
         </div>
+        <button id="btn-tools" class="btn-icon" type="button">TOOLS</button>
       </div>
     </header>
 
-    <!-- MAIN INSTRUMENT AREA -->
-    <main class="main-panel">
-      <!-- ================= TAB 1: OCTAVE / SADDLE ================= -->
-      <section id="tab-octave" class="panel-section active">
-        <div class="control-strip">
-          <div class="ctrl-group">
-            <span class="lbl">STRING</span>
-            <div class="btn-group" id="string-selector">
-              <button class="mini-btn active" data-str="6" data-freq="82.41">6E</button>
-              <button class="mini-btn" data-str="5" data-freq="110.00">5A</button>
-              <button class="mini-btn" data-str="4" data-freq="146.83">4D</button>
-              <button class="mini-btn" data-str="3" data-freq="196.00">3G</button>
-              <button class="mini-btn" data-str="2" data-freq="246.94">2B</button>
-              <button class="mini-btn" data-str="1" data-freq="329.63">1E</button>
-            </div>
-          </div>
-
-          <div class="ctrl-group">
-            <span class="lbl">SCALE (mm)</span>
-            <div class="btn-group" id="scale-selector">
-              <button class="mini-btn active" data-scale="648">648</button>
-              <button class="mini-btn" data-scale="628">628</button>
-              <button class="mini-btn" data-scale="635">635</button>
-            </div>
-            <input type="number" id="custom-scale" class="num-input" value="648" min="500" max="900" step="0.5" title="カスタムスケール(mm)" />
-          </div>
-
-          <div class="ctrl-group">
-            <span class="lbl">SCREW</span>
-            <select id="screw-pitch" class="sel-input">
-              <option value="0.5">M3 (0.5mm)</option>
-              <option value="0.635">Inch #4-40 (0.635mm)</option>
-            </select>
-          </div>
-
-          <div class="ctrl-group">
-            <span class="lbl">BRIDGE</span>
-            <select id="bridge-type" class="sel-input">
-              <option value="std">独立サドル (Strat/Modern)</option>
-              <option value="tom">TOM (Gibson系)</option>
-              <option value="tele">3way (Telecaster)</option>
-            </select>
-          </div>
+    <!-- Primary 3-Column Readout Strip -->
+    <section class="readout-strip">
+      <!-- Box 1: Pitch / Octave -->
+      <div class="readout-box">
+        <div class="readout-top">
+          <span class="readout-label">PITCH / NOTE</span>
+          <span id="badge-hum" class="badge-warn hidden">MAINS HUM</span>
+          <span id="badge-oct" class="badge-accent hidden">12F REF LOCK</span>
         </div>
-
-        <!-- WIDE RACK METER -->
-        <div class="rack-meter-box">
-          <div class="meter-header">
-            <div class="pitch-readout">
-              <span class="note-badge" id="oct-note">E2</span>
-              <span class="freq-val" id="oct-freq">82.41 Hz</span>
-            </div>
-            <div class="cent-readout" id="oct-cent-display">+0.0 cent</div>
-            <div class="status-pill ok" id="oct-status">◆ LOCKED</div>
-          </div>
-
-          <div class="rack-bar-wrap">
-            <div class="rack-ticks">
-              <span>-50c</span><span>-25c</span><span>-10c</span><span class="center-tick">0</span><span>+10c</span><span>+25c</span><span>+50c</span>
-            </div>
-            <div class="rack-bar" id="rack-bar">
-              <!-- 41 LED segments generated by JS -->
-            </div>
-          </div>
-
-          <!-- DEMO SLIDER (hidden when Audio I/F active) -->
-          <div class="demo-bar" id="oct-demo-bar">
-            <span class="demo-tag">SIM</span>
-            <label for="sim-cent">12F実音のズレをシミュレート:</label>
-            <input type="range" id="sim-cent" min="-30" max="30" step="0.5" value="8.5" />
-            <button class="mini-btn" id="sim-cent-zero">0c (ジャスト)</button>
-          </div>
-        </div>
-
-        <!-- SADDLE CALCULATION & VECTOR DIAGRAM -->
-        <div class="saddle-grid">
-          <div class="saddle-result-card">
-            <div class="card-lbl">SADDLE ADJUSTMENT TARGET</div>
-            <div class="saddle-big-val" id="saddle-mm-text">後ろへ（テール側） +3.19 mm</div>
-            <div class="saddle-sub-row">
-              <span id="saddle-turns-text">ビス回転目安: 約 6.4 回転（締める / 時計回り）</span>
-              <span class="tom-alert hidden" id="tom-alert">▲ TOM可動域注意：限界ならサドル前後反転を推奨</span>
-            </div>
-          </div>
-
-          <div class="saddle-vector-card">
-            <div class="card-lbl">DIRECTION VECTOR (NECK ◀ ── ▶ TAIL)</div>
-            <svg id="saddle-svg" viewBox="0 0 360 90" class="vector-svg">
-              <line x1="20" y1="45" x2="340" y2="45" class="svg-grid-line" />
-              <line x1="180" y1="15" x2="180" y2="75" class="svg-center-line" />
-              <text x="16" y="22" class="svg-lbl">◀ NECK (短く / 音を高く)</text>
-              <text x="208" y="22" class="svg-lbl">TAIL (長く / 音を低く) ▶</text>
-              <!-- Current saddle -->
-              <rect x="172" y="32" width="16" height="26" class="svg-saddle-base" />
-              <!-- Target vector arrow -->
-              <line id="vec-arrow-line" x1="180" y1="45" x2="240" y2="45" class="svg-arrow" />
-              <polygon id="vec-arrow-head" points="240,45 230,39 230,51" class="svg-arrow-head" />
-              <rect id="vec-target-box" x="232" y="34" width="14" height="22" class="svg-saddle-target" />
-            </svg>
-          </div>
-
-          <div class="action-col">
-            <button class="primary-btn" id="btn-log-octave">この弦の結果を記録</button>
-            <div class="hint-text">※ 12Fハーモニクスを0cに合わせた後、12F実音を弾いて計測</div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ================= TAB 2: NOISE / POT ================= -->
-      <section id="tab-noise" class="panel-section">
-        <div class="control-strip">
-          <div class="ctrl-group">
-            <span class="lbl">TARGET</span>
-            <select id="pot-target" class="sel-input">
-              <option value="Master Vol">Master Volume</option>
-              <option value="Front Vol">Front Volume</option>
-              <option value="Rear Vol">Rear Volume</option>
-              <option value="Master Tone">Master Tone</option>
-              <option value="Ground / Shield">弦アース・シールド診断</option>
-            </select>
-          </div>
-          <div class="ctrl-group">
-            <span class="lbl">NOISE FLOOR</span>
-            <span class="val-chip" id="noise-db-val">-62.4 dB</span>
-          </div>
-          <div class="ctrl-group">
-            <span class="lbl">GROUND DROP</span>
-            <span class="val-chip" id="ground-drop-val">未計測</span>
-          </div>
-          <div class="ctrl-group">
-            <span class="lbl">SCRATCH SPIKES</span>
-            <span class="val-chip" id="spike-count-val">0 件</span>
-          </div>
-          <div class="ctrl-group right-push">
-            <button class="mini-btn" id="btn-ground-ref">手を離した基準を取得</button>
-            <button class="mini-btn" id="btn-noise-reset">グラフ消去</button>
-          </div>
-        </div>
-
-        <div class="scope-box">
-          <div class="scope-header">
-            <span>REAL-TIME NOISE &amp; SCRATCH TIMELINE (dB)</span>
-            <span class="status-pill ok" id="noise-status">◆ CLEAN</span>
-          </div>
-          <canvas id="noise-canvas" width="1100" height="200"></canvas>
-
-          <div class="demo-bar" id="noise-demo-bar">
-            <span class="demo-tag">SIM</span>
-            <button class="mini-btn" id="sim-touch-btn">弦タッチ (アース確認: OFF)</button>
-            <button class="mini-btn warn-btn" id="sim-spike-btn">ポットガリ発生テスト (SPIKE)</button>
-            <label for="sim-pot-pos">ノブ位置 (0-10):</label>
-            <input type="range" id="sim-pot-pos" min="0" max="10" step="0.5" value="7" />
-            <span id="sim-pot-pos-val">7.0</span>
-          </div>
-        </div>
-
-        <div class="pot-tracker-row">
-          <div class="pot-taper-box">
-            <div class="card-lbl">POT TAPER &amp; SCRATCH MAP (0 ── 10)</div>
-            <div class="pot-scale" id="pot-scale">
-              <!-- 0..10 ticks + spike markers -->
-            </div>
-          </div>
-          <div class="action-col">
-            <button class="primary-btn" id="btn-log-noise">電装・ノイズ診断を記録</button>
-            <div class="hint-text">※ ノブを0→10へゆっくり回すとガリ位置が赤(✕)で記録されます</div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ================= TAB 3: FRET / CHOKE ================= -->
-      <section id="tab-fret" class="panel-section">
-        <div class="control-strip">
-          <div class="ctrl-group">
-            <span class="lbl">SELECTED POSITION</span>
-            <span class="val-chip" id="fret-pos-val">1弦 15F</span>
-          </div>
-          <div class="ctrl-group">
-            <span class="lbl">BUZZ RATIO</span>
-            <span class="val-chip" id="buzz-ratio-val">4.2 %</span>
-          </div>
-          <div class="ctrl-group">
-            <span class="lbl">SUSTAIN</span>
-            <span class="val-chip" id="sustain-val">NORMAL</span>
-          </div>
-          <div class="ctrl-group right-push">
-            <button class="mini-btn" id="btn-mark-ok">◆ OK</button>
-            <button class="mini-btn" id="btn-mark-buzz">▲ BUZZ</button>
-            <button class="mini-btn" id="btn-mark-choke">✕ CHOKE</button>
-            <button class="mini-btn" id="btn-fret-clear">指板リセット</button>
-          </div>
-        </div>
-
-        <div class="fretboard-wrap">
-          <div class="scope-header">
-            <span>24-FRET WIREFRAME DIAGNOSTIC MATRIX (クリックでポジション選択)</span>
-            <span class="status-pill ok" id="fret-status">◆ NORMAL</span>
-          </div>
-          <div id="fretboard-grid" class="fretboard-grid">
-            <!-- 6 strings x 25 frets (0..24) generated by JS -->
-          </div>
-
-          <div class="demo-bar" id="fret-demo-bar">
-            <span class="demo-tag">SIM</span>
-            <button class="mini-btn" id="sim-buzz-btn">ビビり検知テスト (▲ BUZZ)</button>
-            <button class="mini-btn warn-btn" id="sim-choke-btn">チョーキング音詰まりテスト (✕ CHOKE)</button>
-          </div>
-        </div>
-
-        <div class="fret-footer-row">
-          <div class="fret-legend">
-            <span class="legend-item ok">◆ OK (正常)</span>
-            <span class="legend-item warn">▲ BUZZ (微細ビビり・フレット浮き疑い)</span>
-            <span class="legend-item fail">✕ CHOKE (チョーキング音詰まり・ハイ起き)</span>
-          </div>
-          <button class="primary-btn" id="btn-log-fret">選択フレット異常をログへ記録</button>
-        </div>
-      </section>
-    </main>
-
-    <!-- BOTTOM WORKBENCH: LOG & REPAIR PRESCRIPTION -->
-    <section class="bottom-deck">
-      <div class="log-panel">
-        <div class="deck-header">
-          <span>INSPECTION LOG (ブラウザ自動保存)</span>
-          <div class="deck-actions">
-            <input type="text" id="guitar-model" class="model-input" placeholder="機種 / シリアル (例: Fender ST62 #A0123)" />
-            <button class="mini-btn" id="btn-clear-log">全消去</button>
-          </div>
-        </div>
-        <div class="log-table-wrap">
-          <table class="log-table">
-            <thead>
-              <tr>
-                <th>TIME</th>
-                <th>MODULE</th>
-                <th>TARGET</th>
-                <th>RESULT</th>
-                <th>STATUS</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody id="log-tbody">
-              <!-- Populated by JS -->
-            </tbody>
-          </table>
+        <div class="pitch-main">
+          <span id="val-note">--</span>
+          <span id="val-hz" class="hz">0.0 Hz</span>
+          <span id="val-cents" class="cents">0.0¢</span>
         </div>
       </div>
 
-      <div class="rx-panel">
-        <div class="deck-header">
-          <span>REPAIR PRESCRIPTION (リペア処方箋)</span>
+      <!-- Box 2: Saddle / Level & Delta -->
+      <div class="readout-box">
+        <div class="readout-top">
+          <span class="readout-label">LEVEL / ΔREF / SADDLE (<span id="lbl-scale">648mm</span>)</span>
+          <span id="val-delta" class="delta">REF: OFF</span>
         </div>
-        <div class="rx-body" id="rx-body">
-          <p class="rx-placeholder">左のログ行をクリックすると、症状に応じたリペア・調整のチェックポイントが表示されます。</p>
+        <div class="level-main">
+          <span id="val-db">-∞ dB</span>
+          <span id="val-saddle" class="saddle-inline">SADDLE: --</span>
         </div>
-        <div class="rx-footer">
-          <button class="print-btn" id="btn-print-report">A4 診断シート印刷 / PDF出力</button>
+        <div class="level-bar-track">
+          <div id="level-bar-fill" class="level-bar-fill"></div>
+        </div>
+      </div>
+
+      <!-- Box 3: 3-Band Filter & Peak Hold + Pot Spikes -->
+      <div class="readout-box">
+        <div class="readout-top">
+          <span class="readout-label">BAND FILTER &amp; PEAK HOLD (2s)</span>
+          <span id="val-spikes" class="spike-pill">SPIKE: 0</span>
+        </div>
+        <div class="band-grid">
+          <div class="band-chip" data-band="low">
+            <div class="bc-head"><span class="b-low">LOW</span><span id="pct-low">0%</span></div>
+            <div class="bc-track"><div id="meter-low" class="bc-fill low"></div><div id="peak-low" class="bc-peak low"></div></div>
+          </div>
+          <div class="band-chip" data-band="mid">
+            <div class="bc-head"><span class="b-mid">MID</span><span id="pct-mid">0%</span></div>
+            <div class="bc-track"><div id="meter-mid" class="bc-fill mid"></div><div id="peak-mid" class="bc-peak mid"></div></div>
+          </div>
+          <div class="band-chip" data-band="high">
+            <div class="bc-head"><span class="b-high">HIGH</span><span id="pct-high">0%</span></div>
+            <div class="bc-track"><div id="meter-high" class="bc-fill high"></div><div id="peak-high" class="bc-peak high"></div></div>
+          </div>
         </div>
       </div>
     </section>
+
+    <!-- Main 2-Column Workspace -->
+    <div class="workspace">
+      <!-- LEFT PANE: Main Visualizer + SIM Strip + 4-Button Deck -->
+      <div class="left-pane">
+        <main class="scope-stage" id="scope-stage">
+          <canvas id="main-canvas"></canvas>
+
+          <div class="stage-overlay-tl">
+            <span id="state-badge" class="state-badge">STANDBY</span>
+            <span id="badge-tom" class="badge-warn hidden">TOM反転推奨</span>
+          </div>
+
+          <div class="stage-overlay-tr">
+            <button id="btn-time" class="mini-pill" type="button">TIME 1x</button>
+            <button id="btn-gain" class="mini-pill" type="button">GAIN 1x</button>
+          </div>
+
+          <div id="hold-overlay" class="hold-overlay hidden">HOLD</div>
+
+          <div id="guide-bar" class="guide-bar">
+            AUDIO IN で開始、または下のSIMボタンで動作確認できます
+          </div>
+        </main>
+
+        <!-- Demo Simulator Bar (Hidden when Live Audio is active) -->
+        <div id="sim-bar" class="sim-bar">
+          <span class="sim-tag">SIM</span>
+          <button class="sim-btn" id="sim-oct-sharp" type="button">12F +12¢</button>
+          <button class="sim-btn" id="sim-oct-zero" type="button">12F 0¢</button>
+          <button class="sim-btn" id="sim-hum" type="button">60Hz HUM</button>
+          <button class="sim-btn" id="sim-touch" type="button">弦タッチ: OFF</button>
+          <button class="sim-btn danger" id="sim-spike" type="button">ガリ SPIKE</button>
+        </div>
+
+        <!-- Bottom 4-Button Control Deck -->
+        <footer class="control-deck">
+          <button id="btn-audio" class="ctrl-btn primary" type="button">AUDIO IN</button>
+          <button id="btn-hold" class="ctrl-btn" type="button">HOLD</button>
+          <button id="btn-ref" class="ctrl-btn" type="button">SET REF</button>
+          <button id="btn-log" class="ctrl-btn" type="button">LOG RECORD</button>
+        </footer>
+      </div>
+
+      <!-- RIGHT PANE: EVENT LOG / FRET & POT Tabs -->
+      <aside class="right-pane">
+        <div class="side-tabs">
+          <button class="side-tab active" data-tab="log" type="button">
+            EVENT LOG <span id="log-count">(0)</span>
+          </button>
+          <button class="side-tab" data-tab="fret" type="button">
+            FRET &amp; POT
+          </button>
+          <div class="side-tab-actions">
+            <button id="btn-clear-log" class="btn-mini" type="button">CLR</button>
+          </div>
+        </div>
+
+        <!-- Tab 1: Event Log -->
+        <div id="pane-log" class="side-content active">
+          <div id="log-list" class="log-list">
+            <div class="log-empty">TAP LOG RECORD — 行タップで波形スナップショット＆リペア処方箋</div>
+          </div>
+        </div>
+
+        <!-- Tab 2: Vertical 24-Fret Neck & Pot Map -->
+        <div id="pane-fret" class="side-content">
+          <div class="fret-controls">
+            <div class="str-row" id="str-row">
+              <button class="str-btn active" data-str="6" data-freq="82.41" type="button">6E</button>
+              <button class="str-btn" data-str="5" data-freq="110.00" type="button">5A</button>
+              <button class="str-btn" data-str="4" data-freq="146.83" type="button">4D</button>
+              <button class="str-btn" data-str="3" data-freq="196.00" type="button">3G</button>
+              <button class="str-btn" data-str="2" data-freq="246.94" type="button">2B</button>
+              <button class="str-btn" data-str="1" data-freq="329.63" type="button">1E</button>
+            </div>
+            <div class="fret-actions">
+              <button id="btn-autosweep" class="btn-mini active" type="button">AUTO-SWEEP: ON</button>
+              <button id="btn-demo-sweep" class="btn-mini" type="button">▶ DEMO</button>
+              <div class="mark-group">
+                <button id="btn-mark-ok" class="btn-mini ok" type="button">◆</button>
+                <button id="btn-mark-buzz" class="btn-mini warn" type="button">▲</button>
+                <button id="btn-mark-choke" class="btn-mini danger" type="button">✕</button>
+                <button id="btn-mark-clr" class="btn-mini" type="button">CLR</button>
+              </div>
+            </div>
+            <div class="fret-info-line">
+              <span id="fret-sel-label">SELECT: 6E - 12F</span>
+              <span id="fret-summary">OK: 0 / BUZZ: 0 / CHOKE: 0</span>
+            </div>
+          </div>
+
+          <!-- Vertical 24-Fret Matrix -->
+          <div class="neck-scroll">
+            <div id="neck-grid" class="neck-grid"></div>
+          </div>
+
+          <!-- Pot Scratch Map (0-10) -->
+          <div class="pot-panel">
+            <div class="pot-head">
+              <span>POT MAP (0–10)</span>
+              <div class="pot-pos-ctrl">
+                <input type="range" id="pot-pos-slider" min="0" max="10" step="1" value="7" />
+                <span id="pot-pos-val">POS: 7</span>
+              </div>
+            </div>
+            <div id="pot-cells" class="pot-cells"></div>
+          </div>
+        </div>
+      </aside>
+    </div>
   </div>
 
-  <!-- PRINT-ONLY A4 CERTIFICATE HEADER -->
-  <div class="print-header">
-    <h1>GUITAR DIAGNOSTIC REPORT // RIG-OS MK.II</h1>
+  <!-- TOOLS DRAWER -->
+  <div id="tools-drawer" class="drawer hidden">
+    <div class="drawer-backdrop" id="drawer-backdrop"></div>
+    <div class="drawer-content">
+      <div class="drawer-header">
+        <span>[ELEKI] ELEKTEL-DS // BENCH TOOLS</span>
+        <button id="btn-close-tools" class="btn-mini" type="button">CLOSE</button>
+      </div>
+
+      <div class="tool-group">
+        <div class="tool-label">COLOR THEME (配色モード)</div>
+        <div class="tool-row-2">
+          <button class="sig-btn theme-btn active" data-theme="std" type="button">STD (SCOPE GREEN)</button>
+          <button class="sig-btn theme-btn" data-theme="cud" type="button">CUD (CYAN × PINK)</button>
+        </div>
+      </div>
+
+      <div class="tool-group">
+        <div class="tool-label">GUITAR MODEL / SERIAL (A4診断書に記載)</div>
+        <input type="text" id="guitar-model" class="text-input" placeholder="例: Fender ST62 #A01234" />
+      </div>
+
+      <div class="tool-group">
+        <div class="tool-label">SCALE LENGTH (mm) &amp; BRIDGE TYPE</div>
+        <div class="tool-row">
+          <button class="sig-btn scale-btn active" data-scale="648" type="button">648 (ST)</button>
+          <button class="sig-btn scale-btn" data-scale="628" type="button">628 (LP)</button>
+          <button class="sig-btn scale-btn" data-scale="635" type="button">635 (PRS)</button>
+        </div>
+        <div class="tool-row-2">
+          <input type="number" id="custom-scale" class="text-input" value="648" min="500" max="900" step="0.5" />
+          <select id="bridge-type" class="text-input">
+            <option value="std">独立サドル (Strat/Modern)</option>
+            <option value="tom">TOM (Gibson系)</option>
+            <option value="tele">3way (Telecaster)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="tool-group">
+        <div class="tool-label">SADDLE SCREW PITCH &amp; POT TARGET</div>
+        <div class="tool-row-2">
+          <select id="screw-pitch" class="text-input">
+            <option value="0.5">M3 (0.5mm)</option>
+            <option value="0.635">Inch #4-40 (0.635mm)</option>
+          </select>
+          <select id="pot-target" class="text-input">
+            <option value="Master Vol">Master Vol</option>
+            <option value="Front Vol">Front Vol</option>
+            <option value="Rear Vol">Rear Vol</option>
+            <option value="Master Tone">Master Tone</option>
+            <option value="Ground / Shield">弦アース診断</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="tool-group">
+        <div class="tool-label">EXPORT &amp; A4 DIAGNOSTIC REPORT</div>
+        <div class="tool-row">
+          <button id="btn-copy-csv" class="ctrl-btn" type="button">COPY CSV</button>
+          <button id="btn-dl-csv" class="ctrl-btn" type="button">DL CSV</button>
+          <button id="btn-print" class="ctrl-btn primary" type="button">A4 PDF印刷</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SNAPSHOT & PRESCRIPTION MODAL -->
+  <div id="snap-modal" class="modal hidden">
+    <div class="modal-backdrop" id="snap-backdrop"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <span id="snap-title">EVENT SNAPSHOT</span>
+        <button id="btn-close-snap" class="btn-mini" type="button">CLOSE</button>
+      </div>
+      <canvas id="snap-canvas" width="560" height="150"></canvas>
+      <div id="snap-meta" class="snap-meta"></div>
+      <div id="snap-rx" class="snap-rx"></div>
+    </div>
+  </div>
+
+  <!-- PRINT-ONLY A4 CERTIFICATE -->
+  <div class="print-only">
+    <h1>[ELEKI] ELEKTEL-DS // GUITAR DIAGNOSTIC REPORT</h1>
+    <p class="print-sub">Guitar Diagnostic Bench &amp; Digital Storage Oscilloscope</p>
     <div class="print-meta">
       <span id="print-model">MODEL: 未入力</span>
       <span id="print-date">DATE: ----</span>
     </div>
+    <table class="print-table">
+      <thead>
+        <tr>
+          <th>TIME</th><th>TYPE</th><th>TARGET</th><th>RESULT</th><th>STATUS</th><th>PRESCRIPTION</th>
+        </tr>
+      </thead>
+      <tbody id="print-tbody"></tbody>
+    </table>
   </div>
 
-  <script src="app.js"></script>
+  <script src="./script.js"></script>
 </body>
 </html>

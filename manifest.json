@@ -1,0 +1,10 @@
+{
+  "name": "[ELEKI] ELEKTEL-DS",
+  "short_name": "ELEKTEL-DS",
+  "description": "Guitar Diagnostic Bench & Digital Storage Oscilloscope",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#080a0c",
+  "theme_color": "#0a0c0e",
+  "orientation": "any"
+}
